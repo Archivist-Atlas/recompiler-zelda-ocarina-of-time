@@ -195,7 +195,12 @@ if (-not $safeShortcutName) { $safeShortcutName = "The Legend of Zelda - Ocarina
 $shell = New-Object -ComObject WScript.Shell
 foreach ($dir in $shortcutDirs) {
     $link = $shell.CreateShortcut((Join-Path $dir "$safeShortcutName.lnk"))
-    $link.TargetPath = $runner
+    if ($isLauncherExe -and (Test-Path -LiteralPath $launcherUiDst) -and (Test-Path -LiteralPath $launchConfigPath)) {
+        $link.TargetPath = $launcherUiDst
+        $link.Arguments = "--config `"$launchConfigPath`""
+    } else {
+        $link.TargetPath = $runner
+    }
     $link.WorkingDirectory = $data
     $link.Description = "$safeShortcutName - Native PC port"
     if (Test-Path -LiteralPath $iconDst) {
@@ -225,8 +230,8 @@ $startMenuLnk = Join-Path ([Environment]::GetFolderPath("Programs")) "$safeShort
 $uninstScript = @"
 Add-Type -AssemblyName System.Windows.Forms
 `$res = [System.Windows.Forms.MessageBox]::Show(
-    "Voulez-vous désinstaller $safeShortcutName ?`n`nLe dossier d'installation et les raccourcis seront supprimés.`nVotre fichier ROM (.nup) et vos sauvegardes ne seront PAS supprimés.",
-    "Désinstaller $safeShortcutName",
+    "Voulez-vous d`$([char]0x00E9)sinstaller $safeShortcutName ?`n`nLe dossier d'installation et les raccourcis seront supprim`$([char]0x00E9)s.`nVotre fichier ROM (.nup) et vos sauvegardes ne seront PAS supprim`$([char]0x00E9)s.",
+    "D`$([char]0x00E9)sinstaller $safeShortcutName",
     [System.Windows.Forms.MessageBoxButtons]::YesNo,
     [System.Windows.Forms.MessageBoxIcon]::Question
 )
